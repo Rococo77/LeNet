@@ -1,0 +1,11 @@
+.venv/
+venv/
+env/
+.env
+__pycache__/
+*.pyc
+*.pyo
+node_modules/
+dist/
+build/
+by_class/
