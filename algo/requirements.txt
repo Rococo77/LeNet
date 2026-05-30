@@ -1,8 +1,12 @@
-torch
-torchvision
+
 numpy
 matplotlib
+seaborn
 pillow
 tqdm
 scikit-learn
 scipy
+torch
+torchvision
+flask
+tensorboard
