@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>LeNet-5 — Reconnaissance de caractères</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    #draw-canvas { touch-action: none; }
+  </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+  <div class="max-w-5xl mx-auto px-6 py-8">
+
+    <header class="mb-8">
+      <h1 class="text-2xl font-bold text-gray-900">LeNet-5 — Reconnaissance de caractères manuscrits</h1>
+      <p class="text-sm text-gray-600 mt-1">
+        Dessine un caractère ou téléverse une image, puis lance la prédiction.
+        Selon le modèle sélectionné : 10 chiffres ou 62 caractères (chiffres + A-Z + a-z).
+      </p>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+      <!-- Entrée -->
+      <section class="bg-white rounded-lg border border-gray-200 p-5">
+        <h2 class="font-semibold text-gray-900 mb-4">Entrée</h2>
+
+        <canvas id="draw-canvas" width="280" height="280"
+                class="bg-white border border-gray-400 rounded cursor-crosshair block"></canvas>
+
+        <div class="mt-3 flex items-center gap-4 text-sm flex-wrap">
+          <label class="flex items-center gap-2">
+            Épaisseur
+            <input type="range" id="brush-size" min="5" max="40" value="18">
+          </label>
+          <button id="clear-btn" type="button"
+                  class="text-blue-600 hover:underline">Effacer</button>
+        </div>
+
+        <div class="mt-4 pt-4 border-t border-gray-200">
+          <label class="text-sm text-gray-700">Ou téléverser une image :</label>
+          <input type="file" id="upload-input" accept="image/*"
+                 class="block mt-1 text-sm">
+          <img id="upload-preview" alt="" hidden class="mt-2 max-w-[120px] border rounded">
+          <label class="flex items-center gap-2 text-xs text-gray-600 mt-2">
+            <input type="checkbox" id="invert-check">
+            Inverser (si chiffre blanc sur fond noir)
+          </label>
+        </div>
+      </section>
+
+      <!-- Modèle + Résultat -->
+      <section class="space-y-6">
+
+        <div class="bg-white rounded-lg border border-gray-200 p-5">
+          <h2 class="font-semibold text-gray-900 mb-4">Modèle</h2>
+          {% if models %}
+            <select id="model-select"
+                    class="w-full p-2 border border-gray-300 rounded text-sm bg-white mb-3">
+              {% for m in models %}
+                <option value="{{ m.name }}" data-activation="{{ m.activation }}" data-acc="{{ '%.2f' % (m.test_acc * 100) }}" data-classes="{{ m.classes_mode }}">
+                  {{ m.name }} — {{ m.activation }} · {{ m.classes_mode }} ({{ m.num_classes }} cl.) · {{ '%.2f' % (m.test_acc * 100) }}%
+                </option>
+              {% endfor %}
+            </select>
+            <button id="predict-btn" type="button"
+                    class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 rounded
+                           disabled:bg-gray-400 disabled:cursor-not-allowed">
+              Prédire
+            </button>
+          {% else %}
+            <p class="text-sm text-red-700 bg-red-50 p-3 rounded">
+              Aucun modèle chargé. Entraîne d'abord un checkpoint :<br>
+              <code class="block mt-2 text-xs">python net5.py --train --activation tanh --checkpoint checkpoints/best_tanh.pt</code>
+            </p>
+          {% endif %}
+        </div>
+
+        <div class="bg-white rounded-lg border border-gray-200 p-5">
+          <h2 class="font-semibold text-gray-900 mb-4">Résultat</h2>
+          <div id="result-empty" class="text-sm text-gray-500 italic">
+            Aucune prédiction pour le moment.
+          </div>
+          <div id="result-content" hidden>
+            <div class="flex items-baseline gap-3 mb-3">
+              <span class="text-sm text-gray-600">Caractère prédit :</span>
+              <span id="predicted-digit" class="text-5xl font-bold text-blue-600">?</span>
+            </div>
+            <div class="text-sm text-gray-700 mb-4">
+              Confiance : <strong id="confidence-value">—</strong>
+              <span class="text-gray-500"> — modèle : <span id="result-model">—</span></span>
+            </div>
+            <p id="proba-title" class="text-xs uppercase tracking-wide text-gray-500 mb-2">Probabilités</p>
+            <div id="proba-list" class="space-y-1"></div>
+          </div>
+        </div>
+
+      </section>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
